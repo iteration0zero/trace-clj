@@ -1,0 +1,69 @@
+{:m-alphanum' [:bind [:or [:and [:ref :alphanum']
+                                [:ref :m-alphanum']]
+                          [:ref :alphanum']]
+               [:fn :x
+                [:dplus [:bind [:first :x]
+                         [:fn :fx
+                          [:bind [:rest :x]
+                           [:fn :rx
+                            [:bind [:first :rx]
+                             [:fn :frx
+                              [:bind [:cons :fx :frx]
+                               [:fn :r [:unit :r]]]]]]]]]
+                        [:unit :x]]]]
+ :m-numeric' [:bind [:or [:and [:ref :numeric]
+                               [:ref :m-numeric']]
+                         [:ref :numeric]]
+              [:fn :x
+               [:dplus [:bind [:first :x]
+                        [:fn :fx
+                         [:bind [:rest :x]
+                          [:fn :rx
+                           [:bind [:first :rx]
+                            [:fn :frx
+                             [:bind [:cons :fx :frx]
+                              [:fn :r [:unit :r]]]]]]]]]
+                       [:list :x]]]]
+ :string' [:bind [:and \" [:ref :m-alphanum'] \"]
+           [:fn :x
+            [:bind [:zipmap [:br :inner :br_] :x]
+             [:fn :y
+              [:bind [:get :y :inner]
+               [:fn :inner_
+                [:cons :str :inner_]]]]]]]
+ :identifier' [:bind [:or [:and [:ref :alpha]
+                                [:ref :m-alphanum']]
+                          [:ref :alpha]]
+               [:fn :x
+                [:bind [:dplus [:bind [:first :x]
+                                [:fn :fx
+                                 [:bind [:rest :x]
+                                  [:fn :rx
+                                   [:bind [:first :rx]
+                                    [:fn :frx
+                                     [:bind [:cons :fx :frx]
+                                      [:fn :r [:unit :r]]]]]]]]]
+                               [:list :x]]
+                 [:fn :x__
+                  [:cons :ident :x__]]]]]
+ :m-expr-inner' [:bind [:ref :expr-inner']
+                 [:fn :x
+                  [:bind [:coll? :x]
+                   [:fn :x_
+                    [:if :x_
+                     :x
+                     [:list :x]]]]]]
+ :integer' [:bind [:ref :m-numeric']
+            [:fn :x
+             [:list :int :x]]]
+ :expr' [:and \(
+             [:opt [:ref :m-whitespace]]
+             [:ref :m-expr-inner']
+             \)]
+ :expr'post [:bind [:ref :expr]
+             [:fn :x
+              [:bind [:zipmap [:br :wh :inner :br_] :x]
+               [:fn :y
+                [:bind [:get :y :inner]
+                 [:fn :inner_
+                  [:zipmap []]]]]]]]}

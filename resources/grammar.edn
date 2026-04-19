@@ -1,0 +1,44 @@
+{:identifier [:or [:and [:ref :alpha]
+                        [:ref :m-alphanum]]
+                  [:ref :alpha]]
+
+ :alpha (into [:or]
+              (map char (range 65 130)))
+ :numeric (into [:or]
+                (map char (range 48 58)))
+ :m-numeric [:or [:and [:ref :numeric]
+                       [:ref :m-numeric]]
+                 [:ref :numeric]]
+ :alphanum [:or [:ref :alpha]
+                [:ref :numeric]]
+ :m-alphanum [:or [:and [:ref :alphanum]
+                        [:ref :m-alphanum]]
+                  [:ref :alphanum]]
+ :integer [:ref :m-numeric]
+ :string [:and \" [:ref :m-alphanum] \"]
+ :whitespace [:or \newline \space \tab]
+ :m-whitespace [:or [:and [:ref :whitespace]
+                          [:ref :m-whitespace]]
+                    [:ref :whitespace]]
+
+ :expr-inner [:and [:or [:ref :leaf]
+                        [:ref :identifier]
+                        [:ref :integer]
+                        [:ref :string]
+                        [:ref :m-expr]]
+                   [:opt [:ref :m-whitespace]]]
+ :m-expr-inner [:or [:and [:ref :expr-inner]
+                          [:ref :m-expr-inner]]
+                    [:ref :expr-inner]]
+ :expr [:and \(
+             [:opt [:ref :m-whitespace]]
+             [:ref :m-expr-inner]
+             \)]
+ :m-expr [:or [:ref :expr]
+              [:and [:ref :expr]
+                    [:ref :m-expr]]]
+ :leaf \n
+ :test [:and [:ref :leaf]
+             [:ref :m-whitespace]
+             [:ref :leaf]]}
+

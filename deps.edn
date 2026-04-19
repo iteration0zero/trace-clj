@@ -1,0 +1,3 @@
+{:deps {org.clojure/clojure {:mvn/version "1.12.4"}
+        iterationzero/clj-m {:git/url "git@github.com:goenninger-b-t/clj-m.git"
+                             :git/sha "79c070eaa69e8aba58096f69081ae0acaa4a64d7"}}}
