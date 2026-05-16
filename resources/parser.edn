@@ -1,6 +1,6 @@
-{:m-alphanum' [:bind [:or [:and [:ref :alphanum']
+{:m-alphanum' [:bind [:or [:and [:ref :alphanum]
                                 [:ref :m-alphanum']]
-                          [:ref :alphanum']]
+                          [:ref :alphanum]]
                [:fn :x
                 [:dplus [:bind [:first :x]
                          [:fn :fx
@@ -11,6 +11,19 @@
                               [:bind [:cons :fx :frx]
                                [:fn :r [:unit :r]]]]]]]]]
                         [:unit :x]]]]
+ :m-ascii' [:bind [:or [:and [:ref :ascii]
+                        [:ref :m-ascii']]
+                   [:ref :ascii]]
+            [:fn :x
+             [:dplus [:bind [:first :x]
+                      [:fn :fx
+                       [:bind [:rest :x]
+                        [:fn :rx
+                         [:bind [:first :rx]
+                          [:fn :frx
+                           [:bind [:cons :fx :frx]
+                            [:fn :r [:unit :r]]]]]]]]]
+              [:unit :x]]]]
  :m-numeric' [:bind [:or [:and [:ref :numeric]
                                [:ref :m-numeric']]
                          [:ref :numeric]]
@@ -30,40 +43,45 @@
              [:fn :y
               [:bind [:get :y :inner]
                [:fn :inner_
-                [:cons :str :inner_]]]]]]]
- :identifier' [:bind [:or [:and [:ref :alpha]
-                                [:ref :m-alphanum']]
-                          [:ref :alpha]]
+                [:list :str :inner_]]]]]]]
+ :identifier' [:bind [:ref :identifier]
                [:fn :x
-                [:bind [:dplus [:bind [:first :x]
-                                [:fn :fx
-                                 [:bind [:rest :x]
-                                  [:fn :rx
-                                   [:bind [:first :rx]
-                                    [:fn :frx
-                                     [:bind [:cons :fx :frx]
-                                      [:fn :r [:unit :r]]]]]]]]]
-                               [:list :x]]
-                 [:fn :x__
-                  [:cons :ident :x__]]]]]
- :m-expr-inner' [:bind [:ref :expr-inner']
+                [:list :ident :x]]]
+ :expr-inner' [:and [:or
+                         [:ref :expr']
+                         [:ref :identifier']
+                         [:ref :leaf]
+                         [:ref :integer']
+                         [:ref :string']]
+                    [:bind [:opt [:ref :m-whitespace]]
+                     [:fn :x
+                      [:list :white :x]]]]
+ :m-expr-inner' [:bind [:or [:and [:ref :expr-inner']
+                                  [:ref :m-expr-inner']]
+                            [:ref :expr-inner']]
                  [:fn :x
-                  [:bind [:coll? :x]
-                   [:fn :x_
-                    [:if :x_
-                     :x
-                     [:list :x]]]]]]
+                  [:dplus [:bind [:first :x]
+                           [:fn :fx
+                            [:bind [:rest :x]
+                             [:fn :rx
+                              [:bind [:first :rx]
+                               [:fn :frx
+                                [:cons :fx :frx]]]]]]]
+                          [:list :x]]]]
  :integer' [:bind [:ref :m-numeric']
             [:fn :x
              [:list :int :x]]]
- :expr' [:and \(
-             [:opt [:ref :m-whitespace]]
-             [:ref :m-expr-inner']
-             \)]
- :expr'post [:bind [:ref :expr]
-             [:fn :x
-              [:bind [:zipmap [:br :wh :inner :br_] :x]
-               [:fn :y
-                [:bind [:get :y :inner]
-                 [:fn :inner_
-                  [:zipmap []]]]]]]]}
+ :expr' [:or [:bind [:or [:and \(
+                              [:opt [:ref :m-whitespace]]
+                              [:ref :m-expr-inner']
+                              \)]]
+              [:fn :x
+               [:list :expr :x]]]
+             [:ref :identifier']
+             [:ref :leaf]
+             [:ref :integer']
+             [:ref :string']]
+ :m-expr' [:or [:and [:ref :expr']
+                     [:opt [:ref :m-whitespace]]
+                     [:ref :m-expr']]
+               [:ref :expr']]}

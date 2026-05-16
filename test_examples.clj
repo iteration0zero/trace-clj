@@ -1,0 +1,53 @@
+(require '[trace-clj.core :refer [base-env tc-eval tc-eval-int tc-eval-bool]])
+(require '[trace-clj.array-vm :as vm])
+
+;; Warm up subprocess
+(tc-eval "n")
+
+(println "=== BASIC COMBINATORS ===")
+(printf "I n           = %s%n" (pr-str (tc-eval "(I n)")))
+(printf "I (n n)       = %s%n" (pr-str (tc-eval "(I (n n))")))
+(printf "K n (n n)     = %s%n" (pr-str (tc-eval "(K n (n n))")))
+(printf "K (n n) n     = %s%n" (pr-str (tc-eval "(K (n n) n)")))
+(printf "S K K n       = %s%n" (pr-str (tc-eval "((fn x (fn y (fn z (x z (y z))))) K K n)")))
+
+(println "\n=== TRIAGE ===")
+(printf "triage on leaf = %s%n" (pr-str (tc-eval "(triage (n n) I I n)")))
+(printf "triage on stem = %s%n" (pr-str (tc-eval "(triage n I I (n (n n)))")))
+(printf "triage on fork = %s%n" (pr-str (tc-eval "(triage n n K (n n (n n)))")))
+
+(println "\n=== BOOLEANS ===")
+(printf "true (n n) n  = %s%n" (pr-str (tc-eval "(true (n n) n)")))
+(printf "false (n n) n = %s%n" (pr-str (tc-eval "(false (n n) n)")))
+(printf "is-leaf n     = %s%n" (tc-eval-bool "(is-leaf n)"))
+(printf "is-leaf (n n) = %s%n" (tc-eval-bool "(is-leaf (n n))"))
+(printf "is-stem (n n) = %s%n" (tc-eval-bool "(is-stem (n n))"))
+(printf "is-fork (n n n) = %s%n" (tc-eval-bool "(is-fork (n n n))"))
+
+(println "\n=== PAIRS ===")
+(printf "cons n (n n)       = %s%n" (pr-str (tc-eval "(cons n (n n))")))
+(printf "head (cons (n n) n) = %s%n" (pr-str (tc-eval "(head (cons (n n) n))")))
+(printf "tail (cons (n n) n) = %s%n" (pr-str (tc-eval "(tail (cons (n n) n))")))
+
+(println "\n=== ARITHMETIC ===")
+(printf "inc 0    = %d%n" (tc-eval-int "(inc nnil)"))
+(printf "inc 1    = %d%n" (tc-eval-int "(inc (inc nnil))"))
+(printf "inc 2    = %d%n" (tc-eval-int "(inc (inc (inc nnil)))"))
+(printf "inc 3    = %d%n" (tc-eval-int "(inc (inc (inc (inc nnil))))"))
+(printf "1 + 1    = %d%n" (tc-eval-int "(add (inc nnil) (inc nnil))"))
+(printf "2 + 1    = %d%n" (tc-eval-int "(add (inc (inc nnil)) (inc nnil))"))
+(printf "2 + 2    = %d%n" (tc-eval-int "(add (inc (inc nnil)) (inc (inc nnil)))"))
+(printf "3 + 2    = %d%n" (tc-eval-int "(add (inc (inc (inc nnil))) (inc (inc nnil)))"))
+(printf "2 * 2    = %d%n" (tc-eval-int "(mul (inc (inc nnil)) (inc (inc nnil)))"))
+(printf "2 * 3    = %d%n" (tc-eval-int "(mul (inc (inc nnil)) (inc (inc (inc nnil))))"))
+(printf "3 * 3    = %d%n" (tc-eval-int "(mul (inc (inc (inc nnil))) (inc (inc (inc nnil))))"))
+
+(println "\n=== LAMBDA CALCULUS ===")
+(printf "double 3      = %d%n" (tc-eval-int "((fn n (add n n)) (inc (inc (inc nnil))))"))
+(printf "inc∘inc 0     = %d%n" (tc-eval-int "((fn f (fn g (fn x (f (g x))))) inc inc nnil)"))
+(printf "Church 0 wrap = %s%n" (pr-str (tc-eval "((fn f (fn x x)) (fn x (n x)) n)")))
+(printf "Church 1 wrap = %s%n" (pr-str (tc-eval "((fn f (fn x (f x))) (fn x (n x)) n)")))
+(printf "Church 2 wrap = %s%n" (pr-str (tc-eval "((fn f (fn x (f (f x)))) (fn x (n x)) n)")))
+
+(vm/shutdown-reducer!)
+(println "\nDone!")

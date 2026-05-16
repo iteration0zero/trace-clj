@@ -1,7 +1,7 @@
 {:identifier [:or [:and [:ref :alpha]
-                        [:ref :m-alphanum]]
-                  [:ref :alpha]]
-
+                        [:ref :ascii]
+                        [:ref :m-ascii]]
+                  [:ref :ascii-minus-n]]
  :alpha (into [:or]
               (map char (range 65 130)))
  :numeric (into [:or]
@@ -14,6 +14,15 @@
  :m-alphanum [:or [:and [:ref :alphanum]
                         [:ref :m-alphanum]]
                   [:ref :alphanum]]
+ :ascii (into [:or]
+          (clojure.set/difference (into #{} (map char (range 0 255)))
+                                  #{\( \) \" \newline \space \tab}))
+ :asscii-minus-n (into [:or]
+                   (clojure.set/difference (into #{} (map char (range 0 255)))
+                                           #{\( \) \" \newline \space \tab \n}))
+ :m-ascii [:or [:and [:ref :ascii]
+                     [:ref :m-ascii]]
+               [:ref :ascii]]
  :integer [:ref :m-numeric]
  :string [:and \" [:ref :m-alphanum] \"]
  :whitespace [:or \newline \space \tab]
@@ -21,8 +30,8 @@
                           [:ref :m-whitespace]]
                     [:ref :whitespace]]
 
- :expr-inner [:and [:or [:ref :leaf]
-                        [:ref :identifier]
+ :expr-inner [:and [:or [:ref :identifier]
+                        [:ref :leaf]
                         [:ref :integer]
                         [:ref :string]
                         [:ref :m-expr]]
